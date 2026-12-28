@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sunnygram</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+:root{--bg:#f4f6fa;--panel:#fff;--text:#1b2733;--muted:#7a8a99;--accent:#ff9d2e;--accent2:#ffb95e;--in:#fff;--out:#ffd9a8;--line:#e3e9ef;--shadow:0 2px 10px rgba(20,40,60,.08)}
+body.dark{--bg:#12161c;--panel:#1b222b;--text:#e8eef5;--muted:#8fa0b0;--in:#222b36;--out:#5a4426;--line:#28323e;--shadow:0 2px 10px rgba(0,0,0,.35)}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text)}
+button{cursor:pointer;border:none;font-family:inherit}
+input,textarea{font-family:inherit}
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#ffb95e,#ff7e3d);z-index:100;overflow:auto;padding:16px}
+body.dark #login{background:linear-gradient(160deg,#3a2a14,#1d150a)}
+.login-card{background:var(--panel);border-radius:20px;padding:28px 26px;width:100%;max-width:380px;box-shadow:var(--shadow)}
+.login-card h1{text-align:center;font-size:26px;margin-bottom:4px}
+.login-card .ver{text-align:center;color:var(--muted);font-size:12px;margin-bottom:18px}
+.login-card label{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px}
+.login-card input{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:var(--bg);color:var(--text);outline:none}
+.login-card input:focus{border-color:var(--accent)}
+#btn-enter{width:100%;margin-top:16px;padding:12px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;font-size:16px;font-weight:600}
+#login-err{color:#d33;font-size:13px;margin-top:10px;min-height:16px;text-align:center}
+.login-note{font-size:11px;color:var(--muted);margin-top:12px;text-align:center}
+#app{display:none;height:100%}
+#chat-list{position:fixed;inset:0;background:var(--panel);z-index:10;display:flex;flex-direction:column}
+.header{padding:14px 16px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);background:var(--panel)}
+.header h2{font-size:18px;flex:1}
+.iconbtn{background:none;font-size:20px;padding:6px 8px;border-radius:10px;color:var(--text)}
+.iconbtn:active{background:var(--bg)}
+#me-line{padding:8px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+#partners{flex:1;overflow:auto}
+.pitem{padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;align-items:center;gap:12px}
+.pitem:active{background:var(--bg)}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
+.pinfo{flex:1;min-width:0}
+.pname{font-weight:600;font-size:15px}
+.plast{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#newchat-bar{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px}
+#newchat-bar input{flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);outline:none;font-size:14px}
+#newchat-bar button{padding:10px 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600}
+#chat{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
+#chat-header{padding:10px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);background:var(--panel)}
+#chat-header .name{font-weight:700;font-size:16px;flex:1}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.35;word-break:break-word;position:relative;box-shadow:var(--shadow)}
+.msg.in{align-self:flex-start;background:var(--in);border-bottom-left-radius:4px}
+.msg.out{align-self:flex-end;background:var(--out);border-bottom-right-radius:4px}
+.msg .time{display:block;font-size:10px;opacity:.6;text-align:right;margin-top:3px}
+.msg img{max-width:100%;border-radius:10px;display:block;margin-top:4px}
+.msg video{max-width:100%;border-radius:10px;display:block;margin-top:4px}
+#input-bar{padding:10px;display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line);background:var(--panel)}
+#msg-input{flex:1;padding:11px 14px;border:1.5px solid var(--line);border-radius:20px;background:var(--bg);color:var(--text);outline:none;font-size:15px;resize:none;max-height:120px}
+#btn-send,#btn-attach,#btn-emoji{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-size:19px;flex-shrink:0}
+#btn-attach,#btn-emoji{background:var(--panel);color:var(--text);border:1.5px solid var(--line)}
+#emoji-panel{display:none;position:absolute;bottom:70px;left:12px;right:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;grid-template-columns:repeat(8,1fr);gap:4px;box-shadow:var(--shadow);z-index:30}
+#emoji-panel button{background:none;font-size:22px;padding:6px;border-radius:8px}
+#send-err{display:none;padding:6px 12px;font-size:13px;color:#d33;text-align:center}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column}
+.sheet .header{justify-content:space-between}
+.sheet-body{flex:1;overflow:auto;padding:14px 16px}
+.sheet textarea{width:100%;min-height:200px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);outline:none;font-size:15px;resize:vertical}
+.logline{font-size:12px;padding:6px 0;border-bottom:1px dashed var(--line);color:var(--muted);word-break:break-all}
+.dbcheck{font-size:14px;padding:10px 12px;background:var(--panel);border-radius:12px;border:1px solid var(--line);margin-bottom:12px}
+#call{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#2b3442,#12161c);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
+#call-avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;margin-bottom:18px}
+#call-state{font-size:15px;opacity:.75;margin-top:8px}
+#call-name{font-size:24px;font-weight:700}
+#call-timer{font-size:20px;margin-top:10px;letter-spacing:1px}
+.callbtns{display:flex;gap:26px;margin-top:44px}
+.cbtn{width:64px;height:64px;border-radius:50%;font-size:26px;display:flex;align-items:center;justify-content:center}
+#btn-mute{background:rgba(255,255,255,.15);color:#fff}
+#btn-endcall{background:#e5484d;color:#fff}
+#ring{display:none;position:fixed;inset:0;z-index:90;background:rgba(10,14,20,.92);flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
+#ring .who{font-size:22px;font-weight:700}
+#ring .sub{font-size:14px;opacity:.7;margin:8px 0 30px}
+.ringbtns{display:flex;gap:30px}
+#btn-accept{width:68px;height:68px;border-radius:50%;background:#2ea152;color:#fff;font-size:28px}
+#btn-decline{width:68px;height:68px;border-radius:50%;background:#e5484d;color:#fff;font-size:28px}
+audio{display:none}
+#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:12px;font-size:13px;display:none;z-index:95;opacity:.92}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-card">
+    <h1>☀️ Sunnygram</h1>
+    <div class="ver">v13.1</div>
+    <label>Твоё имя</label>
+    <input id="lg-name" placeholder="Как тебя звать?" maxlength="30">
+    <label>URL базы Supabase</label>
+    <input id="lg-url" placeholder="https://xxxx.supabase.co" autocomplete="off">
+    <label>anon-ключ (public)</label>
+    <input id="lg-key" placeholder="eyJhbGciOi..." autocomplete="off">
+    <button id="btn-enter">Войти</button>
+    <div id="login-err"></div>
+    <div class="login-note">URL и ключ есть в Supabase: Settings → API.<br>Впишешь один раз — запомнятся на этом устройстве.</div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="chat-list">
+    <div class="header">
+      <h2>☀️ Sunnygram</h2>
+      <button class="iconbtn" id="btn-notes" title="Заметки">📝</button>
+      <button class="iconbtn" id="btn-journal" title="Журнал">🧾</button>
+      <button class="iconbtn" id="btn-theme" title="Тема">🌙</button>
+      <button class="iconbtn" id="btn-logout" title="Выйти">🚪</button>
+    </div>
+    <div id="me-line"></div>
+    <div id="partners"></div>
+    <div id="newchat-bar">
+      <input id="newchat-name" placeholder="Имя собеседника">
+      <button id="btn-newchat">Начать</button>
+    </div>
+  </div>
+
+  <div id="chat">
+    <div id="chat-header">
+      <button class="iconbtn" id="btn-back">←</button>
+      <div class="avatar" id="ch-avatar">?</div>
+      <div class="name" id="ch-name"></div>
+      <button class="iconbtn" id="btn-call" title="Позвонить">📞</button>
+    </div>
+    <div id="msgs"></div>
+    <div id="send-err">Не отправилось — нажми на сообщение, чтобы повторить</div>
+    <div id="emoji-panel"></div>
+    <div id="input-bar">
+      <button id="btn-emoji">😊</button>
+      <button id="btn-attach">📎</button>
+      <textarea id="msg-input" rows="1" placeholder="Сообщение…"></textarea>
+      <button id="btn-send">➤</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-notes">
+    <div class="header"><h2>Заметки</h2><button class="iconbtn" id="btn-notes-close">←</button></div>
+    <div class="sheet-body"><textarea id="notes-area" placeholder="Всё, что хочешь сохранить только для себя…"></textarea></div>
+  </div>
+
+  <div class="sheet" id="sheet-journal">
+    <div class="header"><h2>Журнал</h2><button class="iconbtn" id="btn-journal-close">←</button></div>
+    <div class="sheet-body">
+      <div class="dbcheck" id="db-check">База: не проверена</div>
+      <button id="btn-checkdb" style="padding:10px 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;margin-bottom:14px">Проверка базы</button>
+      <div id="journal-lines"></div>
+    </div>
+  </div>
+
+  <div id="call">
+    <div id="call-avatar">?</div>
+    <div id="call-name"></div>
+    <div id="call-timer" style="display:none">0:00</div>
+    <div id="call-state"></div>
+    <div class="callbtns">
+      <button class="cbtn" id="btn-mute">🎤</button>
+      <button class="cbtn" id="btn-endcall">📵</button>
+    </div>
+  </div>
+
+  <div id="ring">
+    <div class="who" id="ring-who"></div>
+    <div class="sub">Входящий звонок</div>
+    <div class="ringbtns">
+      <button id="btn-decline">❌</button>
+      <button id="btn-accept">✅</button>
+    </div>
+  </div>
+
+  <audio id="remote-audio" autoplay></audio>
+  <div id="toast"></div>
+</div>
+
+<script>
+'use strict';
+/* ===== Sunnygram v13.1 ===== */
+var APP_VER='v13.1';
+var SIGNAL_PREFIX='__SGSIG__';
+var EMOJIS=['😀','😂','🥲','😊','😍','😎','🤔','😴','😡','👍','👎','🙏','🔥','❤️','☀️','🎉','😭','😅','🤝','👀','💯','✅','❌','📞','🎵','⭐','🍿','🚀','🍕','☕','🐱','🐶'];
+var LS_NAME='sg_name',LS_URL='sg_db_url',LS_KEY='sg_db_key',LS_THEME='sg_theme',LS_LOG='sg_log';
+
+function slug(){try{var u=localStorage.getItem(LS_URL)||'';return u.replace(/[^a-z0-9]/gi,'').slice(-16)}catch(e){return 'x'}}
+function notesKey(){return 'sg_notes_'+slug()}
+
+var ME='',PEER='',DB_URL='',DB_KEY='',POLL_T=null;
+var seenIds={},iceQ=[],pendingOffer=null,callBusy=false;
+
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function now(){return new Date()}
+function hhmm(d){var x=d?new Date(d):now();return ('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2)}
+
+function log(msg){
+  var line=hhmm()+' '+msg;
+  var arr=[];try{arr=JSON.parse(localStorage.getItem(LS_LOG+slug())||'[]')}catch(e){}
+  arr.unshift(line);if(arr.length>120)arr.length=120;
+  try{localStorage.setItem(LS_LOG+slug(),JSON.stringify(arr))}catch(e){}
+  renderJournal();
+}
+function renderJournal(){
+  var arr=[];try{arr=JSON.parse(localStorage.getItem(LS_LOG+slug())||'[]')}catch(e){}
+  var box=el('journal-lines');
+  if(box)box.innerHTML=arr.map(function(l){return '<div class="logline">'+esc(l)+'</div>'}).join('');
+}
+function toast(t){var x=el('toast');x.textContent=t;x.style.display='block';setTimeout(function(){x.style.display='none'},2500)}
+
+/* ===== REST ===== */
+function api(path,opts){
+  opts=opts||{};
+  opts.headers=Object.assign({'apikey':DB_KEY,'Authorization':'Bearer '+DB_KEY,'Content-Type':'application/json'},opts.headers||{});
+  return fetch(DB_URL+path,opts).then(function(r){return r.text().then(function(t){
+    var j=null;try{j=JSON.parse(t)}catch(e){}
+    if(!r.ok){var msg=(j&&j.message)||('HTTP '+r.status);throw new Error(msg)}
+    return j;
+  })});
+}
+function dbInsert(row){return api('/rest/v1/messages',{method:'POST',body:JSON.stringify(row)})}
+function dbSelect(q){return api('/rest/v1/messages?'+q)}
+function dbPatch(q,row){return api('/rest/v1/messages?'+q,{method:'PATCH',body:JSON.stringify(row)})}
+
+/* ===== LOGIN ===== */
+function showLoginErr(t){el('login-err').textContent=t}
+function tryEnter(){
+  var name=el('lg-name').value.trim();
+  var url=el('lg-url').value.trim().replace(/\/+$/,'');
+  var key=el('lg-key').value.trim();
+  if(!name){showLoginErr('Впиши имя — иначе тебя не найти');return}
+  if(!url||!key){showLoginErr('Нужны URL и anon-ключ базы (Supabase → Settings → API)');return}
+  if(!/^https:\/\//.test(url)){showLoginErr('URL должен начинаться с https://');return}
+  try{localStorage.setItem(LS_NAME,name);localStorage.setItem(LS_URL,url);localStorage.setItem(LS_KEY,key)}catch(e){}
+  DB_URL=url;DB_KEY=key;ME=name;
+  dbSelect('select=id&limit=1').then(function(){enterApp()}).catch(function(e){
+    showLoginErr('База не отвечает: '+e.message+'. Проверь URL и anon-ключ.');
+  });
+}
+function enterApp(){
+  el('login').style.display='none';
+  el('app').style.display='block';
+  el('me-line').textContent='Ты: '+ME+' · '+APP_VER;
+  log('Вход как '+ME+' ('+APP_VER+')');
+  loadNotes();
+  renderPartners();
+  startPolling();
+}
+
+/* ===== CHAT LIST ===== */
+function partnerOf(m){return m.sender===ME?m.user_b:m.user_a}
+function renderPartners(){
+  var q=encodeURIComponent('or(user_a.eq.'+ME+',user_b.eq.'+ME+')&order=created_at.desc&limit=200');
+  dbSelect(q).then(function(rows){
+    var byP={},order=[];
+    (rows||[]).forEach(function(m){
+      if(String(m.text||'').startsWith(SIGNAL_PREFIX))return;
+      var p=partnerOf(m);if(!p)return;
+      if(!byP[p]){byP[p]={last:'',ts:m.created_at};order.push(p)}
+      byP[p].last=(m.media_url?'📷 фото/видео':(m.text||''));byP[p].ts=m.created_at;
+    });
+    var box=el('partners');
+    if(!order.length){box.innerHTML='<div style="padding:40px 16px;text-align:center;color:var(--muted)">Чатов пока нет.<br>Впиши имя собеседника внизу — и начинай 🙂</div>';return}
+    box.innerHTML=order.map(function(p){
+      return '<div class="pitem" data-p="'+esc(p)+'"><div class="avatar">'+esc(p.slice(0,1).toUpperCase())+'</div><div class="pinfo"><div class="pname">'+esc(p)+'</div><div class="plast">'+esc(byP[p].last)+'</div></div></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.children,function(n){n.onclick=function(){openChat(n.getAttribute('data-p'))}});
+  }).catch(function(e){log('Ошибка списка чатов: '+e.message)});
+}
+
+/* ===== CHAT ===== */
+function openChat(p){
+  PEER=p;
+  el('chat').style.display='flex';
+  el('ch-name').textContent=p;
+  el('ch-avatar').textContent=p.slice(0,1).toUpperCase();
+  el('msgs').innerHTML='';seenIds={};
+  renderPartners();
+  loadHistory();
+}
+function closeChat(){el('chat').style.display='none';PEER=''}
+function loadHistory(){
+  var q=encodeURIComponent('or(and(user_a.eq.'+ME+',user_b.eq.'+PEER+'),and(user_a.eq.'+PEER+',user_b.eq.'+ME+'))&order=created_at.asc&limit=300');
+  dbSelect(q).then(function(rows){
+    el('msgs').innerHTML='';
+    (rows||[]).forEach(function(m){addMsg(m,true)});
+    scrollBottom();
+    markDelivered(rows||[]);
+  }).catch(function(e){log('Ошибка истории: '+e.message)});
+}
+function addMsg(m,silent){
+  if(!m||!m.id||seenIds[m.id])return;
+  seenIds[m.id]=1;
+  if(String(m.text||'').startsWith(SIGNAL_PREFIX)){
+    if(m.sender!==ME)handleSignal(m.text);
+    return;
+  }
+  var out=m.sender===ME;
+  var d=document.createElement('div');
+  d.className='msg '+(out?'out':'in');d.dataset.id=m.id;
+  var body='';
+  if(m.media_url){
+    if(/\.(mp4|webm|mov)(\?|$)/i.test(m.media_url))body+='<video src="'+esc(m.media_url)+'" controls></video>';
+    else body+='<img src="'+esc(m.media_url)+'" alt="медиа">';
+  }
+  if(m.text)body+=esc(m.text);
+  body+='<span class="time">'+hhmm(m.created_at)+(out?(m.status==='read'?' ✓✓':' ✓'):'')+'</span>';
+  d.innerHTML=body;
+  d.onclick=function(){if(d.dataset.failed==='1')retryMsg(d)};
+  el('msgs').appendChild(d);
+  if(!silent)scrollBottom();
+}
+function scrollBottom(){var x=el('msgs');x.scrollTop=x.scrollHeight}
+function uuid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)})}
+function makeRow(text,media){
+  return {id:uuid(),user_a:ME<PEER?ME:PEER,user_b:ME<PEER?PEER:ME,sender:ME,text:text,media_url:media||null,status:'sent',created_at:new Date().toISOString()};
+}
+function sendCurrent(){
+  var t=el('msg-input').value.trim();if(!t||!PEER)return;
+  el('msg-input').value='';
+  var row=makeRow(t);
+  addMsg(row);
+  dbInsert(row).catch(function(e){
+    log('Ошибка отправки: '+e.message);
+    var d=el('msgs').querySelector('[data-id="'+row.id+'"]');
+    if(d){d.dataset.failed='1';d.style.opacity='.55';d.title='Нажми, чтобы повторить'}
+    el('send-err').style.display='block';
+  });
+}
+function retryMsg(d){
+  var first=d.firstChild;
+  var text=(first&&first.nodeType===3&&first.textContent)?first.textContent:'';
+  if(!text)return;
+  d.dataset.failed='';d.style.opacity='1';
+  dbInsert(makeRow(text)).catch(function(e){d.dataset.failed='1';d.style.opacity='.55';log('Повтор не удался: '+e.message)});
+}
+function markDelivered(rows){
+  rows.filter(function(m){return m.sender===ME&&m.status!=='read'&&m.id})
+      .forEach(function(m){dbPatch('id=eq.'+m.id,{status:'read'}).catch(function(){})});
+}
+function startPolling(){stopPolling();POLL_T=setInterval(pollOnce,2500)}
+function stopPolling(){if(POLL_T){clearInterval(POLL_T);POLL_T=null}}
+function pollOnce(){
+  if(!PEER){if(!document.hidden)renderPartners();return}
+  var q=encodeURIComponent('or(and(user_a.eq.'+ME+',user_b.eq.'+PEER+'),and(user_a.eq.'+PEER+',user_b.eq.'+ME+'))&order=created_at.desc&limit=30');
+  dbSelect(q).then(function(rows){
+    (rows||[]).slice().reverse().forEach(function(m){addMsg(m)});
+  }).catch(function(e){log('Ошибка обновления: '+e.message)});
+}
+
+/* media */
+el('btn-attach').onclick=function(){
+  var i=document.createElement('input');i.type='file';i.accept='image/*,video/*';
+  i.onchange=function(){
+    var f=i.files[0];if(!f||!PEER)return;
+    if(f.size>20*1024*1024){toast('Файл больше 20 МБ — не влезет');return}
+    toast('Загружаю…');
+    var ext=(f.name.split('.').pop()||'bin').toLowerCase();
+    var path='media/'+uuid()+'.'+ext;
+    fetch(DB_URL+'/storage/v1/object/media/'+path,{method:'POST',headers:{'apikey':DB_KEY,'Authorization':'Bearer '+DB_KEY,'Content-Type':f.type},body:f})
+    .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t.slice(0,120))});return r.json()})
+    .then(function(){
+      var pub=DB_URL+'/storage/v1/object/public/media/'+path;
+      var row=makeRow('',pub);
+      addMsg(row);
+      return dbInsert(row).catch(function(e){log('Ошибка отправки медиа: '+e.message)});
+    }).catch(function(e){toast('Не вышло загрузить');log('Медиа: '+e.message)});
+  };
+  i.click();
+};
+
+/* notes */
+function loadNotes(){try{el('notes-area').value=localStorage.getItem(notesKey())||''}catch(e){}}
+el('notes-area').addEventListener('input',function(){try{localStorage.setItem(notesKey(),el('notes-area').value)}catch(e){}});
+
+/* theme */
+function loadTheme(){if(localStorage.getItem(LS_THEME)==='dark')document.body.classList.add('dark')}
+el('btn-theme').onclick=function(){
+  var d=document.body.classList.toggle('dark');
+  try{localStorage.setItem(LS_THEME,d?'dark':'light')}catch(e){}
+  el('btn-theme').textContent=d?'☀️':'🌙';
+};
+
+/* emoji */
+EMOJIS.forEach(function(e){var b=document.createElement('button');b.textContent=e;b.onclick=function(){el('msg-input').value+=e};el('emoji-panel').appendChild(b)});
+el('btn-emoji').onclick=function(){var p=el('emoji-panel');p.style.display=(p.style.display==='grid')?'none':'grid'};
+
+/* journal / db check */
+el('btn-checkdb').onclick=function(){
+  el('db-check').textContent='База: проверяю…';
+  dbSelect('select=id&limit=1000').then(function(rows){
+    var n=(rows||[]).length;
+    el('db-check').textContent='База отвечает ✓ (прочитано строк: '+n+')';
+    log('Проверка базы: ок, строк '+n);
+  }).catch(function(e){
+    el('db-check').textContent='База не отвечает: '+e.message;
+    log('Проверка базы: '+e.message);
+  });
+};
+
+/* ================= CALLS ================= */
+var pc=null,localStream=null,callPeer='',callRole='',callTimerT=null,ringTimeoutT=null;
+var RTC_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']}]};
+
+function handleSignal(text){
+  var j=null;
+  try{j=JSON.parse(String(text).slice(SIGNAL_PREFIX.length,SIGNAL_PREFIX.length+4096))}catch(e){return}
+  if(!j||!j.type||j.from===ME)return;
+  if(j.type==='offer'&&j.from){
+    if(callBusy){sendSignal(j.from,{type:'busy'});return}
+    pendingOffer=j;
+    showRing(j.from);
+  }else if(j.type==='answer'&&callPeer===j.from&&callRole==='caller'){
+    if(pc)pc.setRemoteDescription(new RTCSessionDescription(j.sdp)).then(drainIce).catch(function(e){log('answer err: '+e.message)});
+  }else if(j.type==='ice'&&callPeer===j.from&&pc){
+    var c=new RTCIceCandidate(j.cand);
+    if(pc.remoteDescription&&pc.remoteDescription.type){try{pc.addIceCandidate(c)}catch(e){}}
+    else iceQ.push(c);
+  }else if(j.type==='busy'&&callPeer===j.from){endCall('Занято')}
+  else if(j.type==='decline'&&callPeer===j.from){endCall('Отказалось :(')}
+  else if(j.type==='bye'&&callPeer===j.from){endCall('Звонок завершён')}
+}
+function drainIce(){while(iceQ.length){var c=iceQ.shift();try{pc.addIceCandidate(c)}catch(e){}}}
+function sendSignal(to,obj){
+  obj.from=ME;obj.to=to;
+  var savePEER=PEER;
+  PEER=to;
+  dbInsert(makeRow(SIGNAL_PREFIX+JSON.stringify(obj))).catch(function(e){log('Ошибка сигнала: '+e.message)});
+  PEER=savePEER;
+}
+function getUserMediaSafe(){
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)return navigator.mediaDevices.getUserMedia({audio:true});
+  return Promise.reject(new Error('микрофон недоступен (нужен https)'));
+}
+function startCallWith(peer){
+  callBusy=true;callPeer=peer;callRole='caller';
+  el('call').style.display='flex';
+  el('call-avatar').textContent=peer.slice(0,1).toUpperCase();
+  el('call-name').textContent=peer;
+  el('call-timer').style.display='none';
+  el('call-state').textContent='Соединяю…';
+  getUserMediaSafe().then(function(stream){
+    localStream=stream;
+    makePc();
+    stream.getTracks().forEach(function(t){pc.addTrack(t,stream)});
+    return pc.createOffer();
+  }).then(function(offer){return pc.setLocalDescription(offer)}).then(function(){
+    sendSignal(callPeer,{type:'offer',sdp:pc.localDescription});
+    el('call-state').textContent='Звоним…';
+    ringTimeoutT=setTimeout(function(){endCall('Не отвечает')},30000);
+  }).catch(function(e){
+    log('Звонок: '+e.message);
+    endCall('Микрофон недоступен: '+e.message);
+  });
+}
+el('btn-call').onclick=function(){if(PEER&&!callBusy)startCallWith(PEER)};
+function makePc(){
+  pc=new RTCPeerConnection(RTC_CFG);
+  pc.onicecandidate=function(ev){if(ev.candidate)sendSignal(callPeer,{type:'ice',cand:ev.candidate.toJSON()})};
+  pc.ontrack=function(ev){el('remote-audio').srcObject=ev.streams[0]};
+  pc.onconnectionstatechange=function(){
+    if(pc&&(pc.connectionState==='connected'||pc.connectionState==='completed')){
+      if(ringTimeoutT){clearTimeout(ringTimeoutT);ringTimeoutT=null}
+      startCallTimer();
+      el('call-state').textContent='';
+    }
+    if(pc&&pc.connectionState==='failed'){endCall('Не удалось соединиться — сеть не пускает')}
+  };
+}
+function startCallTimer(){
+  var s=0;el('call-timer').style.display='block';
+  callTimerT=setInterval(function(){s++;el('call-timer').textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2)},1000);
+}
+function showRing(from){
+  el('ring').style.display='flex';
+  el('ring-who').textContent=from;
+  startRingSound();
+}
+function acceptCall(){
+  if(!pendingOffer)return;
+  var from=pendingOffer.from;
+  clearTimeout(ringTimeoutT);
+  el('ring').style.display='none';
+  stopRingSound();
+  callBusy=true;callPeer=from;callRole='answerer';
+  el('call').style.display='flex';
+  el('call-avatar').textContent=from.slice(0,1).toUpperCase();
+  el('call-name').textContent=from;
+  el('call-state').textContent='Соединяю…';
+  getUserMediaSafe().then(function(stream){
+    localStream=stream;
+    makePc();
+    stream.getTracks().forEach(function(t){pc.addTrack(t,stream)});
+    return pc.setRemoteDescription(new RTCSessionDescription(pendingOffer.sdp)).then(function(){
+      drainIce();
+      return pc.createAnswer();
+    }).then(function(ans){return pc.setLocalDescription(ans)}).then(function(){
+      sendSignal(callPeer,{type:'answer',sdp:pc.localDescription});
+    });
+  }).catch(function(e){log('Звонок: '+e.message);declineCall()});
+  pendingOffer=null;
+}
+function declineCall(){
+  if(pendingOffer)sendSignal(pendingOffer.from,{type:'decline'});
+  clearTimeout(ringTimeoutT);
+  pendingOffer=null;
+  stopRingSound();
+  el('ring').style.display='none';
+}
+el('btn-accept').onclick=acceptCall;
+el('btn-decline').onclick=declineCall;
+el('btn-mute').onclick=function(){
+  if(!localStream)return;
+  var tr=localStream.getAudioTracks()[0];if(!tr)return;
+  tr.enabled=!tr.enabled;
+  el('btn-mute').textContent=tr.enabled?'🎤':'🔇';
+};
+el('btn-endcall').onclick=function(){if(callPeer)sendSignal(callPeer,{type:'bye'});endCall('Звонок завершён')};
+function endCall(msg){
+  stopRingSound();
+  if(callTimerT){clearInterval(callTimerT);callTimerT=null}
+  if(ringTimeoutT){clearTimeout(ringTimeoutT);ringTimeoutT=null}
+  if(pc){try{pc.close()}catch(e){}pc=null}
+  if(localStream){localStream.getTracks().forEach(function(t){t.stop()});localStream=null}
+  el('remote-audio').srcObject=null;
+  el('call').style.display='none';
+  el('ring').style.display='none';
+  el('btn-mute').textContent='🎤';
+  if(msg){toast(msg);log('Звонок: '+msg)}
+  callBusy=false;callPeer='';callRole='';iceQ=[];pendingOffer=null;
+}
+var ringOsc=null,ringCtx=null;
+function startRingSound(){
+  try{
+    ringCtx=new (window.AudioContext||window.webkitAudioContext)();
+    ringOsc=ringCtx.createOscillator();var g=ringCtx.createGain();
+    ringOsc.frequency.value=440;g.gain.value=.05;
+    ringOsc.connect(g);g.connect(ringCtx.destination);ringOsc.start();
+  }catch(e){}
+}
+function stopRingSound(){try{if(ringOsc){ringOsc.stop();ringOsc=null}if(ringCtx){ringCtx.close();ringCtx=null}}catch(e){}}
+
+/* events */
+el('btn-enter').onclick=tryEnter;
+['lg-name','lg-url','lg-key'].forEach(function(id){el(id).addEventListener('keydown',function(e){if(e.key==='Enter')tryEnter()})});
+el('btn-back').onclick=closeChat;
+el('btn-send').onclick=sendCurrent;
+el('msg-input').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendCurrent()}});
+el('btn-notes').onclick=function(){el('sheet-notes').style.display='flex'};
+el('btn-notes-close').onclick=function(){el('sheet-notes').style.display='none'};
+el('btn-journal').onclick=function(){el('sheet-journal').style.display='flex';renderJournal()};
+el('btn-journal-close').onclick=function(){el('sheet-journal').style.display='none'};
+el('btn-newchat').onclick=function(){
+  var n=el('newchat-name').value.trim();
+  if(!n){toast('Впиши имя собеседника');return}
+  if(n===ME){toast('Это твоё собственное имя');return}
+  el('newchat-name').value='';
+  openChat(n);
+};
+el('btn-logout').onclick=function(){
+  endCall();stopPolling();
+  el('app').style.display='none';
+  el('login').style.display='flex';
+};
+
+/* prefill */
+try{
+  el('lg-name').value=localStorage.getItem(LS_NAME)||'';
+  el('lg-url').value=localStorage.getItem(LS_URL)||'';
+  el('lg-key').value=localStorage.getItem(LS_KEY)||'';
+  if(localStorage.getItem(LS_THEME)==='dark')document.body.classList.add('dark');
+}catch(e){}
+log('Sunnygram '+APP_VER+' загружен');
+</script>
+</body>
+</html>
