@@ -40,6 +40,15 @@ body.dark #login{background:linear-gradient(160deg,#3a2a14,#1d150a)}
 #newchat-bar{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px}
 #newchat-bar input{flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);outline:none;font-size:14px}
 #newchat-bar button{padding:10px 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600}
+#drawer-scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:45;display:none}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:280px;max-width:85vw;background:var(--panel);z-index:50;transform:translateX(-105%);transition:transform .22s ease;box-shadow:var(--shadow);display:flex;flex-direction:column;border-right:1px solid var(--line)}
+#drawer.open{transform:translateX(0)}
+.drawer-profile{padding:20px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.drawer-profile .pname{font-size:16px}
+.drawer-profile .plast{font-size:12px}
+.ditem{padding:15px 18px;font-size:15px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:10px;align-items:center}
+.ditem:active{background:var(--bg)}
+.ditem.danger{color:#d33}
 #chat{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
 #chat-header{padding:10px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);background:var(--panel)}
 #chat-header .name{font-weight:700;font-size:16px;flex:1}
@@ -56,13 +65,13 @@ body.dark #login{background:linear-gradient(160deg,#3a2a14,#1d150a)}
 #btn-attach,#btn-emoji{background:var(--panel);color:var(--text);border:1.5px solid var(--line)}
 #emoji-panel{display:none;position:absolute;bottom:70px;left:12px;right:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;grid-template-columns:repeat(8,1fr);gap:4px;box-shadow:var(--shadow);z-index:30}
 #emoji-panel button{background:none;font-size:22px;padding:6px;border-radius:8px}
-#send-err{display:none;padding:6px 12px;font-size:13px;color:#d33;text-align:center}
+#send-err{display:none;padding:6px 12px;font-size:13px;color:#d33;text-align:center;word-break:break-all}
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column}
 .sheet .header{justify-content:space-between}
 .sheet-body{flex:1;overflow:auto;padding:14px 16px}
 .sheet textarea{width:100%;min-height:200px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);outline:none;font-size:15px;resize:vertical}
 .logline{font-size:12px;padding:6px 0;border-bottom:1px dashed var(--line);color:var(--muted);word-break:break-all}
-.dbcheck{font-size:14px;padding:10px 12px;background:var(--panel);border-radius:12px;border:1px solid var(--line);margin-bottom:12px}
+.dbcheck{font-size:13px;padding:10px 12px;background:var(--panel);border-radius:12px;border:1px solid var(--line);margin-bottom:12px;white-space:pre-line;word-break:break-all}
 #call{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#2b3442,#12161c);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
 #call-avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;margin-bottom:18px}
 #call-state{font-size:15px;opacity:.75;margin-top:8px}
@@ -80,6 +89,18 @@ body.dark #login{background:linear-gradient(160deg,#3a2a14,#1d150a)}
 #btn-decline{width:68px;height:68px;border-radius:50%;background:#e5484d;color:#fff;font-size:28px}
 audio{display:none}
 #toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:12px;font-size:13px;display:none;z-index:95;opacity:.92}
+#msgs .msg:first-child{margin-top:auto}
+.phide{background:none;color:var(--muted);font-size:14px;padding:6px 8px;border-radius:8px;flex-shrink:0}
+.phide:active{background:var(--bg)}
+#mic-modal{display:none;position:fixed;inset:0;z-index:120;background:rgba(10,14,20,.6);align-items:center;justify-content:center;padding:20px}
+.mic-card{background:var(--panel);border-radius:18px;padding:24px 22px;max-width:340px;width:100%;text-align:center;box-shadow:var(--shadow)}
+.mic-ico{font-size:40px;margin-bottom:10px}
+.mic-title{font-weight:700;font-size:18px;margin-bottom:8px}
+.mic-text{font-size:14px;color:var(--muted);line-height:1.45;margin-bottom:18px}
+.mic-btns{display:flex;gap:10px;justify-content:center}
+.mic-btns button{padding:10px 18px;border-radius:12px;font-size:15px;font-weight:600}
+#mic-ok{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}
+#mic-cancel{background:var(--bg);color:var(--text)}
 </style>
 </head>
 <body>
@@ -87,7 +108,7 @@ audio{display:none}
 <div id="login">
   <div class="login-card">
     <h1>☀️ Sunnygram</h1>
-    <div class="ver">v13.1</div>
+    <div class="ver">v14.4</div>
     <label>Твоё имя</label>
     <input id="lg-name" placeholder="Как тебя звать?" maxlength="30">
     <label>URL базы Supabase</label>
@@ -103,11 +124,9 @@ audio{display:none}
 <div id="app">
   <div id="chat-list">
     <div class="header">
+      <button class="iconbtn" id="btn-menu" title="Меню">☰</button>
       <h2>☀️ Sunnygram</h2>
-      <button class="iconbtn" id="btn-notes" title="Заметки">📝</button>
-      <button class="iconbtn" id="btn-journal" title="Журнал">🧾</button>
       <button class="iconbtn" id="btn-theme" title="Тема">🌙</button>
-      <button class="iconbtn" id="btn-logout" title="Выйти">🚪</button>
     </div>
     <div id="me-line"></div>
     <div id="partners"></div>
@@ -115,6 +134,20 @@ audio{display:none}
       <input id="newchat-name" placeholder="Имя собеседника">
       <button id="btn-newchat">Начать</button>
     </div>
+  </div>
+
+  <div id="drawer-scrim"></div>
+  <div id="drawer">
+    <div class="drawer-profile">
+      <div class="avatar" id="drawer-avatar">?</div>
+      <div><div class="pname" id="drawer-name"></div><div class="plast" id="drawer-ver"></div></div>
+    </div>
+    <div class="ditem" id="d-notes">📝 Заметки</div>
+    <div class="ditem" id="d-journal">🧾 Журнал</div>
+    <div class="ditem" id="d-theme">🌙 Тёмная тема</div>
+    <div class="ditem" id="d-clearlog">🧹 Очистить журнал</div>
+    <div class="ditem" id="d-showhidden">👁 Вернуть скрытые чаты</div>
+    <div class="ditem danger" id="d-logout">🚪 Выйти</div>
   </div>
 
   <div id="chat">
@@ -125,7 +158,7 @@ audio{display:none}
       <button class="iconbtn" id="btn-call" title="Позвонить">📞</button>
     </div>
     <div id="msgs"></div>
-    <div id="send-err">Не отправилось — нажми на сообщение, чтобы повторить</div>
+    <div id="send-err"></div>
     <div id="emoji-panel"></div>
     <div id="input-bar">
       <button id="btn-emoji">😊</button>
@@ -173,11 +206,21 @@ audio{display:none}
   <div id="toast"></div>
 </div>
 
+<div id="mic-modal">
+  <div class="mic-card">
+    <div class="mic-ico" id="mic-ico">🎤</div>
+    <div class="mic-title" id="mic-title">Микрофон для звонков</div>
+    <div class="mic-text" id="mic-text"></div>
+    <div class="mic-btns"><button id="mic-ok">Продолжить</button><button id="mic-cancel">Отмена</button></div>
+  </div>
+</div>
+
 <script>
 'use strict';
-/* ===== Sunnygram v13.1 ===== */
-var APP_VER='v13.1';
+/* ===== Sunnygram v15.1 ===== */
+var APP_VER='v15.1';
 var SIGNAL_PREFIX='__SGSIG__';
+var LEGACY_CALL='__call__';
 var EMOJIS=['😀','😂','🥲','😊','😍','😎','🤔','😴','😡','👍','👎','🙏','🔥','❤️','☀️','🎉','😭','😅','🤝','👀','💯','✅','❌','📞','🎵','⭐','🍿','🚀','🍕','☕','🐱','🐶'];
 var LS_NAME='sg_name',LS_URL='sg_db_url',LS_KEY='sg_db_key',LS_THEME='sg_theme',LS_LOG='sg_log';
 
@@ -185,7 +228,8 @@ function slug(){try{var u=localStorage.getItem(LS_URL)||'';return u.replace(/[^a
 function notesKey(){return 'sg_notes_'+slug()}
 
 var ME='',PEER='',DB_URL='',DB_KEY='',POLL_T=null;
-var seenIds={},iceQ=[],pendingOffer=null,callBusy=false;
+var COLS=null,seenIds={},iceQ=[],pendingOffer=null,callBusy=false;
+var rowMeta=new WeakMap();
 
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -205,6 +249,7 @@ function renderJournal(){
   if(box)box.innerHTML=arr.map(function(l){return '<div class="logline">'+esc(l)+'</div>'}).join('');
 }
 function toast(t){var x=el('toast');x.textContent=t;x.style.display='block';setTimeout(function(){x.style.display='none'},2500)}
+function showSendErr(t){var x=el('send-err');x.textContent='Не отправилось: '+t;x.style.display='block'}
 
 /* ===== REST ===== */
 function api(path,opts){
@@ -216,9 +261,56 @@ function api(path,opts){
     return j;
   })});
 }
-function dbInsert(row){return api('/rest/v1/messages',{method:'POST',body:JSON.stringify(row)})}
 function dbSelect(q){return api('/rest/v1/messages?'+q)}
 function dbPatch(q,row){return api('/rest/v1/messages?'+q,{method:'PATCH',body:JSON.stringify(row)})}
+
+/* ===== колонки базы ===== */
+function learnCols(rows){
+  if(!COLS&&rows&&rows.length&&rows[0]){
+    COLS={};Object.keys(rows[0]).forEach(function(k){COLS[k]=1});
+  }
+}
+function hasCol(c){return COLS?!!COLS[c]:true}
+function pairId(p){return [ME,p].sort().join('|')}
+function makeRow(text,media,to){
+  to=to||PEER;
+  var r={};
+  if(media&&!hasCol('media_url')){text='|IMG|'+(text||'')+media;media=null}
+  if(hasCol('id'))r.id=uuid();
+  if(hasCol('chat_id'))r.chat_id=to?pairId(to):ME;
+  if(hasCol('user_a'))r.user_a=to?(ME<to?ME:to):ME;
+  if(hasCol('user_b'))r.user_b=to?(ME<to?to:ME):ME;
+  if(hasCol('sender'))r.sender=ME;
+  if(hasCol('text'))r.text=text||'';
+  if(hasCol('media_url'))r.media_url=media||null;
+  if(hasCol('status'))r.status='sent';
+  if(hasCol('created_at'))r.created_at=new Date().toISOString();
+  return r;
+}
+function dbInsert(row){
+  var tries=0;
+  function go(r){
+    tries++;
+    return api('/rest/v1/messages',{method:'POST',body:JSON.stringify(r)}).catch(function(e){
+      var m=String(e&&e.message||'');
+      var cm=m.match(/Could not find the '([^']+)' column/);
+      if(cm&&COLS&&tries<5){
+        log('В базе нет колонки «'+cm[1]+'» — пишу без неё');
+        delete COLS[cm[1]];
+        return go(makeRow(r.text,r.media_url,rMetaTo(r)));
+      }
+      var nm=m.match(/null value in column "([^"]+)"/);
+      if(nm&&tries<5){
+        if(nm[1]==='chat_id'){log('chat_id обязателен — подставляю значение');r.chat_id=r.chat_id||'dm';return go(r)}
+        delete COLS[nm[1]];
+        return go(makeRow(r.text,r.media_url,rMetaTo(r)));
+      }
+      throw e;
+    });
+  }
+  return go(row);
+}
+function rMetaTo(r){var mm=rowMeta.get(r);return mm?mm.to:undefined}
 
 /* ===== LOGIN ===== */
 function showLoginErr(t){el('login-err').textContent=t}
@@ -231,7 +323,12 @@ function tryEnter(){
   if(!/^https:\/\//.test(url)){showLoginErr('URL должен начинаться с https://');return}
   try{localStorage.setItem(LS_NAME,name);localStorage.setItem(LS_URL,url);localStorage.setItem(LS_KEY,key)}catch(e){}
   DB_URL=url;DB_KEY=key;ME=name;
-  dbSelect('select=id&limit=1').then(function(){enterApp()}).catch(function(e){
+  dbSelect('select=*&limit=1').then(function(rows){
+    learnCols(rows);
+    log('Колонки базы: '+(COLS?Object.keys(COLS).join(', '):'неизвестны'));
+    enterApp();
+  }).catch(function(e){
+    COLS=null;
     showLoginErr('База не отвечает: '+e.message+'. Проверь URL и anon-ключ.');
   });
 }
@@ -239,31 +336,112 @@ function enterApp(){
   el('login').style.display='none';
   el('app').style.display='block';
   el('me-line').textContent='Ты: '+ME+' · '+APP_VER;
+  el('drawer-name').textContent=ME;
+  el('drawer-avatar').textContent=ME.slice(0,1).toUpperCase();
+  el('drawer-ver').textContent='Sunnygram '+APP_VER;
   log('Вход как '+ME+' ('+APP_VER+')');
   loadNotes();
   renderPartners();
   startPolling();
 }
 
+/* ===== фильтры чатов (v14.5+) ===== */
+function touchesMe(m,p){
+  if(m.sender===ME)return true;
+  if(hasCol('user_a')&&hasCol('user_b')&&m.user_a!=null){return m.user_a===ME||m.user_b===ME}
+  var cid=String(m.chat_id||'');
+  if(!cid)return true;
+  if(cid===pairId(p))return true;
+  var parts=cid.split('|');
+  for(var i=0;i<parts.length;i++){if(parts[i]===ME)return true}
+  return false;
+}
+function isUuidChat(p){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(p||'').trim())}
+function hiddenKey(){return 'sg_hidden_'+String(ME).toLowerCase()+'_'+slug()}
+function hiddenChats(){try{return JSON.parse(localStorage.getItem(hiddenKey())||'{}')}catch(e){return{}}}
+function hideChat(p){var h=hiddenChats();h[p]=1;try{localStorage.setItem(hiddenKey(),JSON.stringify(h))}catch(e){}renderPartners();toast('Чат скрыт — вернуть можно в меню')}
+function showAllChats(){try{localStorage.removeItem(hiddenKey())}catch(e){}renderPartners();toast('Все скрытые чаты возвращены')}
+function sortFeed(arr){
+  return (arr||[]).slice().sort(function(a,b){
+    var ta=Date.parse(a.created_at||'')||0,tb=Date.parse(b.created_at||'')||0;
+    if(ta!==tb)return ta-tb;
+    return String(a.id||'').localeCompare(String(b.id||''));
+  });
+}
+function userExists(name){
+  return dbSelect('select=sender,chat_id,text&limit=400').then(function(rows){
+    rows=rows||[];
+    for(var i=0;i<rows.length;i++){
+      var m=rows[i];
+      if(isGarbage(m.text))continue;
+      if(String(m.sender||'').toLowerCase()===name.toLowerCase())return true;
+      var parts=String(m.chat_id||'').split('|');
+      for(var j=0;j<parts.length;j++){if(parts[j].toLowerCase()===name.toLowerCase())return true}
+    }
+    return false;
+  }).catch(function(){return true});
+}
 /* ===== CHAT LIST ===== */
-function partnerOf(m){return m.sender===ME?m.user_b:m.user_a}
+function isGarbage(t){return String(t||'').startsWith(SIGNAL_PREFIX)||String(t||'').startsWith(LEGACY_CALL)}
+function partnerFromRow(m){
+  if(!m)return '';
+  if(m.sender===ME){
+    if(hasCol('user_a')&&hasCol('user_b')&&m.user_a!=null){return m.user_a===ME?(m.user_b||''):(m.user_a||'')}
+    var cid=String(m.chat_id||'');
+    if(cid.indexOf('|')>=0){var p=cid.split('|');return p[0]===ME?p[1]:(p[1]===ME?p[0]:'')}
+    if(hasCol('chat_id'))return cid&&cid!==ME?cid:'';
+    return '';
+  }
+  return m.sender||'';
+}
+function inPair(m){
+  if(!m)return false;
+  if(hasCol('user_a')&&hasCol('user_b')&&m.user_a!=null){
+    return (m.user_a===ME&&m.user_b===PEER)||(m.user_a===PEER&&m.user_b===ME);
+  }
+  var s=m.sender,cid=String(m.chat_id||'');
+  if(s!==ME&&s!==PEER)return false;
+  if(!cid)return true;
+  if(cid===pairId(PEER))return true;
+  if(cid===PEER||cid===ME)return true;
+  if(cid.indexOf(ME)>=0&&cid.indexOf(PEER)>=0)return true;
+  return false;
+}
+function previewOf(m){
+  var mu=String(m.media_url||'');
+  if(/^data:video\//.test(mu))return '🎬 видео';
+  if(mu)return '📷 фото';
+  var t=String(m.text||'');
+  if(/^data:video\//.test(t.replace('|IMG|','')))return '🎬 видео';
+  if(/^data:image\//.test(t.replace('|IMG|','')))return '📷 фото';
+  if(t.indexOf('|IMG|')===0)return '📷 фото';
+  return t;
+}
 function renderPartners(){
-  var q=encodeURIComponent('or(user_a.eq.'+ME+',user_b.eq.'+ME+')&order=created_at.desc&limit=200');
-  dbSelect(q).then(function(rows){
-    var byP={},order=[];
-    (rows||[]).forEach(function(m){
-      if(String(m.text||'').startsWith(SIGNAL_PREFIX))return;
-      var p=partnerOf(m);if(!p)return;
-      if(!byP[p]){byP[p]={last:'',ts:m.created_at};order.push(p)}
-      byP[p].last=(m.media_url?'📷 фото/видео':(m.text||''));byP[p].ts=m.created_at;
-    });
-    var box=el('partners');
-    if(!order.length){box.innerHTML='<div style="padding:40px 16px;text-align:center;color:var(--muted)">Чатов пока нет.<br>Впиши имя собеседника внизу — и начинай 🙂</div>';return}
-    box.innerHTML=order.map(function(p){
-      return '<div class="pitem" data-p="'+esc(p)+'"><div class="avatar">'+esc(p.slice(0,1).toUpperCase())+'</div><div class="pinfo"><div class="pname">'+esc(p)+'</div><div class="plast">'+esc(byP[p].last)+'</div></div></div>';
-    }).join('');
-    Array.prototype.forEach.call(box.children,function(n){n.onclick=function(){openChat(n.getAttribute('data-p'))}});
-  }).catch(function(e){log('Ошибка списка чатов: '+e.message)});
+  var q='select=*&order=created_at.desc&limit=300';
+  dbSelect(q).then(function(rows){learnCols(rows);renderPartnersFrom(rows||[])}).catch(function(e){log('Ошибка списка чатов: '+e.message)});
+}
+function renderPartnersFrom(rows){
+  var byP={},order=[];
+  rows.forEach(function(m){
+    if(!m||isGarbage(m.text))return;
+    var p=partnerFromRow(m);if(!p)return;
+    if(!touchesMe(m,p))return;
+    if(isUuidChat(p))return;
+    if(hiddenChats()[p])return;
+    if(!byP[p]){byP[p]={last:'',ts:m.created_at};order.push(p)}
+    byP[p].last=previewOf(m);byP[p].ts=m.created_at;
+  });
+  var box=el('partners');
+  if(!order.length){box.innerHTML='<div style="padding:40px 16px;text-align:center;color:var(--muted)">Чатов пока нет.<br>Впиши имя собеседника внизу — и начинай 🙂</div>';return}
+  box.innerHTML=order.map(function(p){
+    return '<div class="pitem" data-p="'+esc(p)+'"><div class="avatar">'+esc(p.slice(0,1).toUpperCase())+'</div><div class="pinfo"><div class="pname">'+esc(p)+'</div><div class="plast">'+esc(byP[p].last)+'</div></div><button class="phide" data-h="'+esc(p)+'" title="Скрыть чат">✕</button></div>';
+  }).join('');
+  Array.prototype.forEach.call(box.children,function(n){
+    n.onclick=function(){openChat(n.getAttribute('data-p'))};
+    var h=n.querySelector('.phide');
+    if(h)h.onclick=function(ev){ev.stopPropagation();hideChat(h.getAttribute('data-h'))};
+  });
 }
 
 /* ===== CHAT ===== */
@@ -273,96 +451,142 @@ function openChat(p){
   el('ch-name').textContent=p;
   el('ch-avatar').textContent=p.slice(0,1).toUpperCase();
   el('msgs').innerHTML='';seenIds={};
-  renderPartners();
+  el('send-err').style.display='none';
   loadHistory();
 }
-function closeChat(){el('chat').style.display='none';PEER=''}
+function closeChat(){el('chat').style.display='none';PEER='';el('send-err').style.display='none'}
 function loadHistory(){
-  var q=encodeURIComponent('or(and(user_a.eq.'+ME+',user_b.eq.'+PEER+'),and(user_a.eq.'+PEER+',user_b.eq.'+ME+'))&order=created_at.asc&limit=300');
-  dbSelect(q).then(function(rows){
+  dbSelect(encodeURIComponent('select=*&order=created_at.desc&limit=400')).then(function(rows){
+    var mine=(rows||[]).filter(function(m){return !isGarbage(m.text)&&inPair(m)});
+    mine=sortFeed(mine);
     el('msgs').innerHTML='';
-    (rows||[]).forEach(function(m){addMsg(m,true)});
+    mine.forEach(function(m){addMsg(m,true)});
     scrollBottom();
-    markDelivered(rows||[]);
+    setTimeout(scrollBottom,80);
+    markDelivered(mine);
   }).catch(function(e){log('Ошибка истории: '+e.message)});
+}
+function isMediaText(t){
+  var s=String(t||'');
+  if(s.indexOf('|IMG|')===0)s=s.slice(5);
+  return /^data:image\//.test(s)||/^data:video\//.test(s)||(s.length>200&&/^[A-Za-z0-9+\/=\r\n]+$/.test(s)&&(s.slice(0,4)==='/9j/'||s.slice(0,7)==='iVBORw0'||s.slice(0,4)==='RIFF'));
 }
 function addMsg(m,silent){
   if(!m||!m.id||seenIds[m.id])return;
   seenIds[m.id]=1;
-  if(String(m.text||'').startsWith(SIGNAL_PREFIX)){
-    if(m.sender!==ME)handleSignal(m.text);
-    return;
-  }
+  var t=String(m.text||'');
+  if(t.startsWith(SIGNAL_PREFIX)){if(m.sender!==ME)handleSignal(t,m);return}
+  if(t.startsWith(LEGACY_CALL))return;
   var out=m.sender===ME;
   var d=document.createElement('div');
   d.className='msg '+(out?'out':'in');d.dataset.id=m.id;
   var body='';
-  if(m.media_url){
-    if(/\.(mp4|webm|mov)(\?|$)/i.test(m.media_url))body+='<video src="'+esc(m.media_url)+'" controls></video>';
-    else body+='<img src="'+esc(m.media_url)+'" alt="медиа">';
+  var mu=String(m.media_url||'');
+  var mediaInText=false;
+  if(/^data:video\//.test(mu))body+='<video src="'+esc(mu)+'" controls></video>';
+  else if(/^(data:image\/|blob:|https?:\/\/)/.test(mu))body+='<img src="'+esc(mu)+'" alt="фото">';
+  else if(/\.(mp4|webm|mov)(\?|$)/i.test(mu))body+='<video src="'+esc(mu)+'" controls></video>';
+  if(!body){
+    var s=t.indexOf('|IMG|')===0?t.slice(5):t;
+    if(/^data:video\//.test(s)){body+='<video src="'+esc(s)+'" controls></video>';mediaInText=true}
+    else if(/^data:image\//.test(s)){body+='<img src="'+esc(s)+'" alt="фото">';mediaInText=true}
+    else if(s.length>200&&/^[A-Za-z0-9+\/=\r\n]+$/.test(s)&&(s.slice(0,4)==='/9j/'||s.slice(0,7)==='iVBORw0'||s.slice(0,4)==='RIFF')){body+='<img src="'+esc('data:image/jpeg;base64,'+s)+'" alt="фото">';mediaInText=true}
   }
-  if(m.text)body+=esc(m.text);
+  if(!mediaInText&&t)body+=esc(t);
   body+='<span class="time">'+hhmm(m.created_at)+(out?(m.status==='read'?' ✓✓':' ✓'):'')+'</span>';
   d.innerHTML=body;
   d.onclick=function(){if(d.dataset.failed==='1')retryMsg(d)};
   el('msgs').appendChild(d);
-  if(!silent)scrollBottom();
+  if(!silent){if(nearBottom()||document.activeElement===el('msg-input'))scrollBottom()}
 }
+function nearBottom(){var x=el('msgs');return x.scrollHeight-x.scrollTop-x.clientHeight<120}
 function scrollBottom(){var x=el('msgs');x.scrollTop=x.scrollHeight}
 function uuid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)})}
-function makeRow(text,media){
-  return {id:uuid(),user_a:ME<PEER?ME:PEER,user_b:ME<PEER?PEER:ME,sender:ME,text:text,media_url:media||null,status:'sent',created_at:new Date().toISOString()};
-}
 function sendCurrent(){
   var t=el('msg-input').value.trim();if(!t||!PEER)return;
-  el('msg-input').value='';
-  var row=makeRow(t);
+  el('msg-input').value='';el('send-err').style.display='none';
+  var row=makeRow(t);rowMeta.set(row,{to:PEER});
   addMsg(row);
   dbInsert(row).catch(function(e){
     log('Ошибка отправки: '+e.message);
+    showSendErr(e.message);
     var d=el('msgs').querySelector('[data-id="'+row.id+'"]');
-    if(d){d.dataset.failed='1';d.style.opacity='.55';d.title='Нажми, чтобы повторить'}
-    el('send-err').style.display='block';
+    if(d){d.dataset.failed='1';d.dataset.failtext=t;d.style.opacity='.55';d.title='Нажми, чтобы повторить'}
   });
 }
 function retryMsg(d){
-  var first=d.firstChild;
-  var text=(first&&first.nodeType===3&&first.textContent)?first.textContent:'';
-  if(!text)return;
+  var t=d.dataset.failtext||'';
+  if(!t)return;
   d.dataset.failed='';d.style.opacity='1';
-  dbInsert(makeRow(text)).catch(function(e){d.dataset.failed='1';d.style.opacity='.55';log('Повтор не удался: '+e.message)});
+  var row=makeRow(t);rowMeta.set(row,{to:PEER});
+  dbInsert(row).catch(function(e){d.dataset.failed='1';d.style.opacity='.55';log('Повтор не удался: '+e.message)});
 }
 function markDelivered(rows){
+  if(!hasCol('status'))return;
   rows.filter(function(m){return m.sender===ME&&m.status!=='read'&&m.id})
       .forEach(function(m){dbPatch('id=eq.'+m.id,{status:'read'}).catch(function(){})});
 }
-function startPolling(){stopPolling();POLL_T=setInterval(pollOnce,2500)}
-function stopPolling(){if(POLL_T){clearInterval(POLL_T);POLL_T=null}}
+function startPolling(){stopPolling();schedulePoll()}
+function schedulePoll(){if(POLL_T)clearTimeout(POLL_T);POLL_T=setTimeout(pollOnce,callBusy?900:2200)}
+function stopPolling(){if(POLL_T){clearTimeout(POLL_T);POLL_T=null}}
 function pollOnce(){
-  if(!PEER){if(!document.hidden)renderPartners();return}
-  var q=encodeURIComponent('or(and(user_a.eq.'+ME+',user_b.eq.'+PEER+'),and(user_a.eq.'+PEER+',user_b.eq.'+ME+'))&order=created_at.desc&limit=30');
-  dbSelect(q).then(function(rows){
-    (rows||[]).slice().reverse().forEach(function(m){addMsg(m)});
+  if(!ME){schedulePoll();return}
+  dbSelect('select=*&order=created_at.desc&limit=300').then(function(rows){
+    learnCols(rows);
+    var fresh=[];
+    (rows||[]).forEach(function(m){
+      if(!m||!m.id||seenIds[m.id])return;
+      seenIds[m.id]=1;
+      var t=String(m.text||'');
+      if(t.startsWith(SIGNAL_PREFIX)){if(m.sender!==ME)handleSignal(t,m);return}
+      if(t.startsWith(LEGACY_CALL))return;
+      if(PEER&&inPair(m))fresh.push(m);
+    });
+    if(fresh.length&&PEER){sortFeed(fresh).forEach(function(m){addMsg(m,true)});if(nearBottom()||document.activeElement===el('msg-input'))scrollBottom()}
+    if(!PEER&&!document.hidden)renderPartners();
   }).catch(function(e){log('Ошибка обновления: '+e.message)});
+  schedulePoll();
 }
 
 /* media */
+function compressImage(file){
+  return new Promise(function(res,rej){
+    var img=new Image(),fr=new FileReader();
+    fr.onload=function(){img.onload=function(){
+      try{
+        var max=1280,k=Math.min(1,max/Math.max(img.width,img.height));
+        var c=document.createElement('canvas');
+        c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL('image/jpeg',.72));
+      }catch(e){rej(e)}
+    };img.onerror=rej;img.src=fr.result};
+    fr.onerror=rej;fr.readAsDataURL(file);
+  });
+}
+function sendRow(row){
+  rowMeta.set(row,{to:PEER});
+  addMsg(row);
+  dbInsert(row).catch(function(e){log('Ошибка отправки медиа: '+e.message);showSendErr(e.message);
+    var d=el('msgs').querySelector('[data-id="'+row.id+'"]');
+    if(d){d.dataset.failed='1';d.style.opacity='.55'}});
+}
 el('btn-attach').onclick=function(){
+  if(!PEER)return;
   var i=document.createElement('input');i.type='file';i.accept='image/*,video/*';
   i.onchange=function(){
-    var f=i.files[0];if(!f||!PEER)return;
-    if(f.size>20*1024*1024){toast('Файл больше 20 МБ — не влезет');return}
-    toast('Загружаю…');
-    var ext=(f.name.split('.').pop()||'bin').toLowerCase();
-    var path='media/'+uuid()+'.'+ext;
-    fetch(DB_URL+'/storage/v1/object/media/'+path,{method:'POST',headers:{'apikey':DB_KEY,'Authorization':'Bearer '+DB_KEY,'Content-Type':f.type},body:f})
-    .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t.slice(0,120))});return r.json()})
-    .then(function(){
-      var pub=DB_URL+'/storage/v1/object/public/media/'+path;
-      var row=makeRow('',pub);
-      addMsg(row);
-      return dbInsert(row).catch(function(e){log('Ошибка отправки медиа: '+e.message)});
-    }).catch(function(e){toast('Не вышло загрузить');log('Медиа: '+e.message)});
+    var f=i.files[0];if(!f)return;
+    if(/^image\//.test(f.type)){
+      toast('Сжимаю фото…');
+      compressImage(f).then(function(uri){sendRow(makeRow('',uri))}).catch(function(e){toast('Фото не сжалось');log('Фото: '+e.message)});
+    }else if(/^video\//.test(f.type)){
+      if(f.size>3*1024*1024){toast('Видео больше 3 МБ — сожми и пришли');return}
+      toast('Читаю видео…');
+      var fr=new FileReader();
+      fr.onload=function(){sendRow(makeRow('',fr.result))};
+      fr.onerror=function(){toast('Видео не прочиталось')};
+      fr.readAsDataURL(f);
+    }else toast('Такой файл не поддерживается');
   };
   i.click();
 };
@@ -372,12 +596,14 @@ function loadNotes(){try{el('notes-area').value=localStorage.getItem(notesKey())
 el('notes-area').addEventListener('input',function(){try{localStorage.setItem(notesKey(),el('notes-area').value)}catch(e){}});
 
 /* theme */
-function loadTheme(){if(localStorage.getItem(LS_THEME)==='dark')document.body.classList.add('dark')}
-el('btn-theme').onclick=function(){
+function toggleTheme(){
   var d=document.body.classList.toggle('dark');
   try{localStorage.setItem(LS_THEME,d?'dark':'light')}catch(e){}
   el('btn-theme').textContent=d?'☀️':'🌙';
-};
+  el('d-theme').textContent=d?'☀️ Светлая тема':'🌙 Тёмная тема';
+}
+function loadTheme(){if(localStorage.getItem(LS_THEME)==='dark')document.body.classList.add('dark')}
+el('btn-theme').onclick=toggleTheme;
 
 /* emoji */
 EMOJIS.forEach(function(e){var b=document.createElement('button');b.textContent=e;b.onclick=function(){el('msg-input').value+=e};el('emoji-panel').appendChild(b)});
@@ -386,10 +612,11 @@ el('btn-emoji').onclick=function(){var p=el('emoji-panel');p.style.display=(p.st
 /* journal / db check */
 el('btn-checkdb').onclick=function(){
   el('db-check').textContent='База: проверяю…';
-  dbSelect('select=id&limit=1000').then(function(rows){
-    var n=(rows||[]).length;
-    el('db-check').textContent='База отвечает ✓ (прочитано строк: '+n+')';
-    log('Проверка базы: ок, строк '+n);
+  dbSelect('select=*&limit=5').then(function(rows){
+    learnCols(rows);
+    var cs=COLS?Object.keys(COLS).join(', '):'неизвестны';
+    el('db-check').textContent='База отвечает ✓ (строк: '+(rows||[]).length+')\nКолонки: '+cs;
+    log('Колонки базы: '+cs);
   }).catch(function(e){
     el('db-check').textContent='База не отвечает: '+e.message;
     log('Проверка базы: '+e.message);
@@ -400,11 +627,12 @@ el('btn-checkdb').onclick=function(){
 var pc=null,localStream=null,callPeer='',callRole='',callTimerT=null,ringTimeoutT=null;
 var RTC_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']}]};
 
-function handleSignal(text){
+function handleSignal(text,m){
   var j=null;
-  try{j=JSON.parse(String(text).slice(SIGNAL_PREFIX.length,SIGNAL_PREFIX.length+4096))}catch(e){return}
+  try{j=JSON.parse(String(text).slice(SIGNAL_PREFIX.length,SIGNAL_PREFIX.length+8192))}catch(e){return}
   if(!j||!j.type||j.from===ME)return;
-  if(j.type==='offer'&&j.from){
+  if(j.type==='offer'&&j.from&&j.sdp){
+    if(m&&m.created_at&&Date.now()-new Date(m.created_at).getTime()>45000)return;
     if(callBusy){sendSignal(j.from,{type:'busy'});return}
     pendingOffer=j;
     showRing(j.from);
@@ -421,14 +649,42 @@ function handleSignal(text){
 function drainIce(){while(iceQ.length){var c=iceQ.shift();try{pc.addIceCandidate(c)}catch(e){}}}
 function sendSignal(to,obj){
   obj.from=ME;obj.to=to;
-  var savePEER=PEER;
-  PEER=to;
-  dbInsert(makeRow(SIGNAL_PREFIX+JSON.stringify(obj))).catch(function(e){log('Ошибка сигнала: '+e.message)});
-  PEER=savePEER;
+  var row=makeRow(SIGNAL_PREFIX+JSON.stringify(obj),null,to);
+  rowMeta.set(row,{to:to});
+  dbInsert(row).catch(function(e){log('Ошибка сигнала: '+e.message)});
+}
+function micErrText(e){
+  var n=(e&&e.name)||'';
+  if(window.isSecureContext===false)return 'Браузер не даёт микрофон этой странице — открой Sunnygram по ссылке https (например, через GitHub Pages)';
+  if(n==='NotAllowedError'||n==='SecurityError')return 'Микрофон запрещён для этой страницы. Открой настройки и разреши доступ этому сайту, затем перезвони';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return 'Микрофон не найден — проверь, подключён ли он и не занят ли другим приложением';
+  if(n==='NotReadableError')return 'Микрофон занят другим приложением — закрой его и перезвони';
+  return 'Микрофон недоступен: '+((e&&e.message)||n||'неизвестная ошибка');
+}
+var MIC_CB=null;
+function askMic(cb){
+  MIC_CB=cb;
+  el('mic-ico').textContent='🎤';
+  el('mic-title').textContent='Микрофон для звонков';
+  el('mic-text').textContent='Sunnygram попросит у браузера доступ к микрофону, чтобы собеседник слышал тебя. Ничего не записывается и не сохраняется.';
+  el('mic-ok').textContent='Продолжить';
+  el('mic-modal').style.display='flex';
+}
+function showMicError(msg){
+  MIC_CB=null;
+  el('mic-ico').textContent='🔇';
+  el('mic-title').textContent='Микрофон недоступен';
+  el('mic-text').textContent=msg;
+  el('mic-ok').textContent='Открыть настройки';
+  el('mic-modal').style.display='flex';
 }
 function getUserMediaSafe(){
-  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)return navigator.mediaDevices.getUserMedia({audio:true});
-  return Promise.reject(new Error('микрофон недоступен (нужен https)'));
+  return new Promise(function(res,rej){
+    askMic(function(){
+      if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({audio:true}).then(res,rej);
+      else rej(new Error('микрофон недоступен (нужен https или localhost)'));
+    });
+  });
 }
 function startCallWith(peer){
   callBusy=true;callPeer=peer;callRole='caller';
@@ -445,10 +701,11 @@ function startCallWith(peer){
   }).then(function(offer){return pc.setLocalDescription(offer)}).then(function(){
     sendSignal(callPeer,{type:'offer',sdp:pc.localDescription});
     el('call-state').textContent='Звоним…';
-    ringTimeoutT=setTimeout(function(){endCall('Не отвечает')},30000);
+    ringTimeoutT=setTimeout(function(){endCall('Не отвечает')},45000);
   }).catch(function(e){
     log('Звонок: '+e.message);
-    endCall('Микрофон недоступен: '+e.message);
+    endCall('');
+    showMicError(micErrText(e));
   });
 }
 el('btn-call').onclick=function(){if(PEER&&!callBusy)startCallWith(PEER)};
@@ -473,11 +730,14 @@ function showRing(from){
   el('ring').style.display='flex';
   el('ring-who').textContent=from;
   startRingSound();
+  if(ringTimeoutT)clearTimeout(ringTimeoutT);
+  ringTimeoutT=setTimeout(function(){if(pendingOffer){declineCall();toast('Пропущенный звонок от '+from)}},45000);
 }
 function acceptCall(){
   if(!pendingOffer)return;
-  var from=pendingOffer.from;
-  clearTimeout(ringTimeoutT);
+  var off=pendingOffer,from=off.from;
+  pendingOffer=null;
+  if(ringTimeoutT){clearTimeout(ringTimeoutT);ringTimeoutT=null}
   el('ring').style.display='none';
   stopRingSound();
   callBusy=true;callPeer=from;callRole='answerer';
@@ -489,19 +749,19 @@ function acceptCall(){
     localStream=stream;
     makePc();
     stream.getTracks().forEach(function(t){pc.addTrack(t,stream)});
-    return pc.setRemoteDescription(new RTCSessionDescription(pendingOffer.sdp)).then(function(){
+    return pc.setRemoteDescription(new RTCSessionDescription(off.sdp)).then(function(){
       drainIce();
       return pc.createAnswer();
     }).then(function(ans){return pc.setLocalDescription(ans)}).then(function(){
-      sendSignal(callPeer,{type:'answer',sdp:pc.localDescription});
+      sendSignal(from,{type:'answer',sdp:pc.localDescription});
+      el('call-state').textContent='Соединяемся…';
     });
-  }).catch(function(e){log('Звонок: '+e.message);declineCall()});
-  pendingOffer=null;
+  }).catch(function(e){log('Звонок: '+e.message);callBusy=false;callPeer='';callRole='';el('call').style.display='none';showMicError(micErrText(e))});
 }
 function declineCall(){
   if(pendingOffer)sendSignal(pendingOffer.from,{type:'decline'});
-  clearTimeout(ringTimeoutT);
   pendingOffer=null;
+  if(ringTimeoutT){clearTimeout(ringTimeoutT);ringTimeoutT=null}
   stopRingSound();
   el('ring').style.display='none';
 }
@@ -538,27 +798,47 @@ function startRingSound(){
 }
 function stopRingSound(){try{if(ringOsc){ringOsc.stop();ringOsc=null}if(ringCtx){ringCtx.close();ringCtx=null}}catch(e){}}
 
+/* drawer */
+function openDrawer(){el('drawer').classList.add('open');el('drawer-scrim').style.display='block'}
+function closeDrawer(){el('drawer').classList.remove('open');el('drawer-scrim').style.display='none'}
+el('btn-menu').onclick=openDrawer;
+el('drawer-scrim').onclick=closeDrawer;
+el('d-notes').onclick=function(){closeDrawer();el('sheet-notes').style.display='flex'};
+el('d-journal').onclick=function(){closeDrawer();el('sheet-journal').style.display='flex';renderJournal()};
+el('d-theme').onclick=toggleTheme;
+el('d-clearlog').onclick=function(){try{localStorage.setItem(LS_LOG+slug(),'[]')}catch(e){};renderJournal();log('Журнал очищен')};
+el('d-logout').onclick=function(){closeDrawer();doLogout()};
+function doLogout(){endCall();stopPolling();el('app').style.display='none';el('login').style.display='flex'}
+
 /* events */
 el('btn-enter').onclick=tryEnter;
 ['lg-name','lg-url','lg-key'].forEach(function(id){el(id).addEventListener('keydown',function(e){if(e.key==='Enter')tryEnter()})});
 el('btn-back').onclick=closeChat;
 el('btn-send').onclick=sendCurrent;
 el('msg-input').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendCurrent()}});
-el('btn-notes').onclick=function(){el('sheet-notes').style.display='flex'};
 el('btn-notes-close').onclick=function(){el('sheet-notes').style.display='none'};
-el('btn-journal').onclick=function(){el('sheet-journal').style.display='flex';renderJournal()};
 el('btn-journal-close').onclick=function(){el('sheet-journal').style.display='none'};
 el('btn-newchat').onclick=function(){
   var n=el('newchat-name').value.trim();
   if(!n){toast('Впиши имя собеседника');return}
   if(n===ME){toast('Это твоё собственное имя');return}
-  el('newchat-name').value='';
-  openChat(n);
+  toast('Ищу «'+n+'»…');
+  userExists(n).then(function(ok){
+    if(!ok){toast('Пользователь не найден');return}
+    el('newchat-name').value='';
+    openChat(n);
+  });
 };
-el('btn-logout').onclick=function(){
-  endCall();stopPolling();
-  el('app').style.display='none';
-  el('login').style.display='flex';
+el('d-showhidden').onclick=function(){showAllChats()};
+el('mic-ok').onclick=function(){
+  el('mic-modal').style.display='none';
+  if(MIC_CB){var cb=MIC_CB;MIC_CB=null;cb()}
+  else{try{window.open('chrome://settings/content/microphone','_blank')}catch(e){}
+    toast('Chrome → Настройки → Конфиденциальность → Микрофон → разреши этот сайт и перезвони')}
+};
+el('mic-cancel').onclick=function(){
+  el('mic-modal').style.display='none';MIC_CB=null;
+  if(callBusy)endCall('Звонок отменён');
 };
 
 /* prefill */
